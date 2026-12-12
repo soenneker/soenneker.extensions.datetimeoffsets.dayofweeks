@@ -19,8 +19,7 @@ public sealed class DateTimeOffsetsDayOfWeeksExtensionTests : UnitTest
     [Test]
     public async System.Threading.Tasks.ValueTask Time_zone_end_uses_next_local_boundary_across_spring_forward(CancellationToken cancellationToken)
     {
-        TimeZoneInfo eastern = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo eastern = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
         var saturday = new DateTimeOffset(2024, 3, 9, 12, 0, 0, TimeSpan.Zero);
 
         DateTimeOffset result = saturday.ToEndOfNextTzDayOfWeek(DayOfWeek.Sunday, eastern);
