@@ -118,9 +118,7 @@ public static class DateTimeOffsetsDayOfWeeksExtension
         if (tz is null)
             throw new ArgumentNullException(nameof(tz));
 
-        // Normalize to a UTC instant, then convert to local to anchor on the local calendar
-        DateTimeOffset utc = utcInstant.ToUniversalTime();
-        DateTimeOffset local = TimeZoneInfo.ConvertTime(utc, tz);
+        DateTimeOffset local = TimeZoneInfo.ConvertTime(utcInstant, tz);
 
         // Find the local date (not time) for previous/next target day-of-week
         int deltaDays = next ? (targetDay - local.DayOfWeek + 7) % 7 : (local.DayOfWeek - targetDay + 7) % 7;
