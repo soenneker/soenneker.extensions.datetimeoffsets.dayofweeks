@@ -133,6 +133,9 @@ public static class DateTimeOffsetsDayOfWeeksExtension
         DateTime localMidnight = local.Date.AddDays(deltaDays);
 
         // Map wall-clock -> UTC robustly
+        if (ReferenceEquals(tz, TimeZoneInfo.Utc))
+            return new DateTimeOffset(localMidnight, TimeSpan.Zero);
+
         DateTime utcStart = ConvertLocalToUtcRobust(localMidnight, tz);
         return new DateTimeOffset(utcStart, TimeSpan.Zero);
     }
