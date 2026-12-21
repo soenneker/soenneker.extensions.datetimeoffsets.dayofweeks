@@ -144,6 +144,20 @@ public static class DateTimeOffsetsDayOfWeeksExtension
     [Pure]
     private static DateTime ConvertLocalToUtcRobust(DateTime localUnspecified, TimeZoneInfo tz)
     {
+        if (ReferenceEquals(_lastBoundary.Zone, tz) && _lastBoundary.Local == localUnspecified)
+            return _lastBoundary.Utc;
+
+        DateTime resolved = ResolveUncached(localUnspecified, tz);
+        _lastBoundary = (tz, localUnspecified, resolved);
+        return resolved;
+    }
+
+    // Only the most recent successful conversion is retained on each thread.
+    [System.ThreadStatic]
+    private static (TimeZoneInfo? Zone, DateTime Local, DateTime Utc) _lastBoundary;
+
+    private static DateTime ResolveUncached(DateTime localUnspecified, TimeZoneInfo tz)
+    {
         // Spring-forward gap: advance until valid
         if (tz.IsInvalidTime(localUnspecified))
         {
