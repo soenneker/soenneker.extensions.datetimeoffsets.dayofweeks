@@ -46,6 +46,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.DateTimeOffsets.Days" Version="11.0.252" />
+        <PackageReference Include="Soenneker.Extensions.DateTimeOffsets.Days" Version="11.0.253" />
     </ItemGroup>
 </Project>
