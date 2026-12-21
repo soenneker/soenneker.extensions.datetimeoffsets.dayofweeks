@@ -118,7 +118,8 @@ public static class DateTimeOffsetsDayOfWeeksExtension
         if (tz is null)
             throw new ArgumentNullException(nameof(tz));
 
-        DateTimeOffset local = TimeZoneInfo.ConvertTime(utcInstant, tz);
+        bool isUtc = ReferenceEquals(tz, TimeZoneInfo.Utc);
+        DateTimeOffset local = isUtc ? utcInstant.ToUniversalTime() : TimeZoneInfo.ConvertTime(utcInstant, tz);
 
         // Find the local date (not time) for previous/next target day-of-week
         int deltaDays = next ? (targetDay - local.DayOfWeek + 7) % 7 : (local.DayOfWeek - targetDay + 7) % 7;
@@ -130,10 +131,10 @@ public static class DateTimeOffsetsDayOfWeeksExtension
             deltaDays = -deltaDays;
 
         // Local midnight (wall-clock) for that target date
-        DateTime localMidnight = local.Date.AddDays(deltaDays);
+        DateTime localMidnight = local.Date.AddTicks(deltaDays * TimeSpan.TicksPerDay);
 
         // Map wall-clock -> UTC robustly
-        if (ReferenceEquals(tz, TimeZoneInfo.Utc))
+        if (isUtc)
             return new DateTimeOffset(localMidnight, TimeSpan.Zero);
 
         DateTime utcStart = ConvertLocalToUtcRobust(localMidnight, tz);
