@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.Contracts;
 using Soenneker.Extensions.DateTimeOffsets.Days;
+using Soenneker.Extensions.TimeZoneInfos;
 
 namespace Soenneker.Extensions.DateTimeOffsets.DayOfWeeks;
 
@@ -147,7 +148,7 @@ public static class DateTimeOffsetsDayOfWeeksExtension
         if (ReferenceEquals(_lastBoundary.Zone, tz) && _lastBoundary.Local == localUnspecified)
             return _lastBoundary.Utc;
 
-        DateTime resolved = ResolveUncached(localUnspecified, tz);
+        DateTime resolved = tz.ResolveLocalBoundaryToUtc(localUnspecified);
         _lastBoundary = (tz, localUnspecified, resolved);
         return resolved;
     }
@@ -155,30 +156,4 @@ public static class DateTimeOffsetsDayOfWeeksExtension
     // Only the most recent successful conversion is retained on each thread.
     [System.ThreadStatic]
     private static (TimeZoneInfo? Zone, DateTime Local, DateTime Utc) _lastBoundary;
-
-    private static DateTime ResolveUncached(DateTime localUnspecified, TimeZoneInfo tz)
-    {
-        // Spring-forward gap: advance until valid
-        if (tz.IsInvalidTime(localUnspecified))
-        {
-            DateTime probe = localUnspecified;
-            do
-            {
-                probe = probe.AddMinutes(1);
-            }
-            while (tz.IsInvalidTime(probe));
-
-            return TimeZoneInfo.ConvertTimeToUtc(probe, tz);
-        }
-
-        // Fall-back fold: choose earlier UTC (subtract larger offset)
-        if (tz.IsAmbiguousTime(localUnspecified))
-        {
-            TimeSpan[] offsets = tz.GetAmbiguousTimeOffsets(localUnspecified);
-            TimeSpan chosen = offsets[0] >= offsets[1] ? offsets[0] : offsets[1];
-            return DateTime.SpecifyKind(localUnspecified - chosen, DateTimeKind.Utc);
-        }
-
-        return TimeZoneInfo.ConvertTimeToUtc(localUnspecified, tz);
-    }
 }
